@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: news-aggregator
+  codec:
+    max-in-memory-size: 2MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+    instances:
+      hackernews:
+        base-config: default
+      reddit:
+        base-config: default
+      devto:
+        base-config: default
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 1s
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+    instances:
+      hackernews:
+        base-config: default
+      reddit:
+        base-config: default
+      devto:
+        base-config: default
+
+logging:
+  level:
+    com.newsaggregator: DEBUG
+    org.springframework.web.reactive.function.client: WARN
